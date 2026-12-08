@@ -155,10 +155,17 @@
       height: 1rem;
     }
 
+    .refresh-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem 0.8rem;
+    }
+
     .refresh-meta {
-      margin: 0.45rem 0 0;
+      margin: 0;
       color: #87969d;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-variant-numeric: tabular-nums;
     }
 
@@ -308,14 +315,16 @@
             <h2 id="home-heading">From home</h2>
           </div>
         </div>
-        <button id="home-refresh" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 7v5h-5M4 17v-5h5"></path>
-            <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
-          </svg>
-          Refresh arrivals
-        </button>
-        <p class="refresh-meta">Last clicked: <time id="home-refresh-time">Never</time></p>
+        <div class="refresh-row">
+          <button id="home-refresh" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 7v5h-5M4 17v-5h5"></path>
+              <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
+            </svg>
+            Refresh arrivals
+          </button>
+          <p class="refresh-meta">Last clicked <time id="home-refresh-time">never</time></p>
+        </div>
         <div class="output" id="home-output" aria-live="polite">
           <p class="output-status">Select refresh to load arrivals.</p>
         </div>
@@ -335,14 +344,16 @@
             <h2 id="gymnastics-heading">From gymnastics</h2>
           </div>
         </div>
-        <button id="gymnastics-refresh" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 7v5h-5M4 17v-5h5"></path>
-            <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
-          </svg>
-          Refresh arrivals
-        </button>
-        <p class="refresh-meta">Last clicked: <time id="gymnastics-refresh-time">Never</time></p>
+        <div class="refresh-row">
+          <button id="gymnastics-refresh" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 7v5h-5M4 17v-5h5"></path>
+              <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
+            </svg>
+            Refresh arrivals
+          </button>
+          <p class="refresh-meta">Last clicked <time id="gymnastics-refresh-time">never</time></p>
+        </div>
         <div class="output" id="gymnastics-output" aria-live="polite">
           <p class="output-status">Select refresh to load arrivals.</p>
         </div>
@@ -362,14 +373,16 @@
             <h2 id="lagonisi-heading">From Lagonisi</h2>
           </div>
         </div>
-        <button id="lagonisi-refresh" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 7v5h-5M4 17v-5h5"></path>
-            <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
-          </svg>
-          Refresh arrivals
-        </button>
-        <p class="refresh-meta">Last clicked: <time id="lagonisi-refresh-time">Never</time></p>
+        <div class="refresh-row">
+          <button id="lagonisi-refresh" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 7v5h-5M4 17v-5h5"></path>
+              <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
+            </svg>
+            Refresh arrivals
+          </button>
+          <p class="refresh-meta">Last clicked <time id="lagonisi-refresh-time">never</time></p>
+        </div>
         <div class="output" id="lagonisi-output" aria-live="polite">
           <p class="output-status">Select refresh to load arrivals.</p>
         </div>
