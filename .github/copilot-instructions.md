@@ -8,7 +8,7 @@ There are no build, test, or lint commands configured.
 
 # Architecture
 
-The page displays OASA bus arrivals for the two coordinates in `placesDomek`. It requests closest stops, routes for the nearest stop, and current arrivals. The OASA API does not provide browser CORS headers, so requests go through the public Jina Reader relay at `r.jina.ai`; its `Markdown Content:` response section contains the API JSON.
+The page displays OASA bus arrivals in “From home” and “From gymnatsics” groups, defined in `index.html`. For each place it requests the closest stop, routes for that stop, and current arrivals. The OASA API does not provide browser CORS headers, so requests go through the public Jina Reader relay at `r.jina.ai`; its `Markdown Content:` response section contains the API JSON.
 
 # Repository conventions
 

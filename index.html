@@ -17,6 +17,17 @@
       padding: 0.5rem 0.75rem;
     }
 
+    .location {
+      border: 1px solid #ddd;
+      border-radius: 0.75rem;
+      margin: 1rem 0;
+      padding: 1rem;
+    }
+
+    .location h2 {
+      margin-top: 0;
+    }
+
     pre {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
@@ -31,15 +42,27 @@
 <body>
   <h1>OASA Bus Arrivals</h1>
   <button id="refresh" type="button">Refresh arrivals</button>
-  <pre id="output" aria-live="polite">Loading arrivals...</pre>
+  <section class="location" aria-labelledby="home-heading">
+    <h2 id="home-heading">From home</h2>
+    <pre id="home-output" aria-live="polite">Loading arrivals...</pre>
+  </section>
+  <section class="location" aria-labelledby="gymnastics-heading">
+    <h2 id="gymnastics-heading">From gymnatsics</h2>
+    <pre id="gymnastics-output" aria-live="polite">Loading arrivals...</pre>
+  </section>
   <p class="note">Requests use a public relay because the OASA API does not allow browser cross-origin access.</p>
 
   <script>
     const API_ENDPOINT = "https://telematics.oasa.gr/api/";
     const CORS_RELAY = "https://r.jina.ai/";
-    const placesDomek = {
+    const placesHome = {
       "MYKHNON +7 min": [37.873145406945504, 23.764204469740296],
       "EPAMEINONDA + 10 min": [37.871098135314604, 23.76319380745616],
+    };
+    const placesGymnastics = {
+      "RODOPES  + 5min": [37.88369634923107, 23.75314629901937],
+      "DEE  + 15min": [37.87997488677431, 23.758283346951394],
+      "GORTYNIAS +16min": [37.88520689384488, 23.761988578798654],
     };
 
     async function apiRequest(action, firstParameter, secondParameter) {
@@ -105,21 +128,30 @@
       return lines;
     }
 
-    async function loadArrivals() {
-      const output = document.getElementById("output");
-      const refreshButton = document.getElementById("refresh");
-      refreshButton.disabled = true;
-      output.textContent = "Loading arrivals...";
-
+    async function loadGroup(places, output) {
       const sections = [];
-      for (const [name, [latitude, longitude]] of Object.entries(placesDomek)) {
+      const entries = Object.entries(places);
+      for (const [index, [name, [latitude, longitude]]] of entries.entries()) {
         sections.push(...await arrivalsForPlace(name, latitude, longitude));
         output.textContent = sections.join("\n");
-        if (name !== Object.keys(placesDomek).at(-1)) {
+        if (index < entries.length - 1) {
           sections.push("");
         }
       }
+    }
 
+    async function loadArrivals() {
+      const refreshButton = document.getElementById("refresh");
+      refreshButton.disabled = true;
+      const groups = [
+        [placesHome, document.getElementById("home-output")],
+        [placesGymnastics, document.getElementById("gymnastics-output")],
+      ];
+
+      for (const [places, output] of groups) {
+        output.textContent = "Loading arrivals...";
+        await loadGroup(places, output);
+      }
       refreshButton.disabled = false;
     }
 
