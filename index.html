@@ -155,6 +155,13 @@
       height: 1rem;
     }
 
+    .refresh-meta {
+      margin: 0.45rem 0 0;
+      color: #87969d;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
     .output {
       margin: 1rem 0 0;
     }
@@ -308,6 +315,7 @@
           </svg>
           Refresh arrivals
         </button>
+        <p class="refresh-meta">Last clicked: <time id="home-refresh-time">Never</time></p>
         <div class="output" id="home-output" aria-live="polite">
           <p class="output-status">Select refresh to load arrivals.</p>
         </div>
@@ -334,6 +342,7 @@
           </svg>
           Refresh arrivals
         </button>
+        <p class="refresh-meta">Last clicked: <time id="gymnastics-refresh-time">Never</time></p>
         <div class="output" id="gymnastics-output" aria-live="polite">
           <p class="output-status">Select refresh to load arrivals.</p>
         </div>
@@ -360,6 +369,7 @@
           </svg>
           Refresh arrivals
         </button>
+        <p class="refresh-meta">Last clicked: <time id="lagonisi-refresh-time">Never</time></p>
         <div class="output" id="lagonisi-output" aria-live="polite">
           <p class="output-status">Select refresh to load arrivals.</p>
         </div>
@@ -545,16 +555,32 @@
       }
     }
 
+    function updateLastClicked(timeElement) {
+      const clickedAt = new Date();
+      timeElement.dateTime = clickedAt.toISOString();
+      timeElement.textContent = clickedAt.toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      timeElement.title = clickedAt.toLocaleString();
+    }
+
     const homeRefresh = document.getElementById("home-refresh");
     const gymnasticsRefresh = document.getElementById("gymnastics-refresh");
     const lagonisiRefresh = document.getElementById("lagonisi-refresh");
 
-    homeRefresh.addEventListener("click", () =>
-      loadGroup(placesHome, document.getElementById("home-output"), homeRefresh, homeDirections));
-    gymnasticsRefresh.addEventListener("click", () =>
-      loadGroup(placesGymnastics, document.getElementById("gymnastics-output"), gymnasticsRefresh));
-    lagonisiRefresh.addEventListener("click", () =>
-      loadGroup(placesLagonisi, document.getElementById("lagonisi-output"), lagonisiRefresh));
+    homeRefresh.addEventListener("click", () => {
+      updateLastClicked(document.getElementById("home-refresh-time"));
+      loadGroup(placesHome, document.getElementById("home-output"), homeRefresh, homeDirections);
+    });
+    gymnasticsRefresh.addEventListener("click", () => {
+      updateLastClicked(document.getElementById("gymnastics-refresh-time"));
+      loadGroup(placesGymnastics, document.getElementById("gymnastics-output"), gymnasticsRefresh);
+    });
+    lagonisiRefresh.addEventListener("click", () => {
+      updateLastClicked(document.getElementById("lagonisi-refresh-time"));
+      loadGroup(placesLagonisi, document.getElementById("lagonisi-output"), lagonisiRefresh);
+    });
   </script>
 </body>
 </html>
