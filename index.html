@@ -87,6 +87,21 @@
       font-weight: 800;
     }
 
+    .location-index svg {
+      width: 1.35rem;
+      height: 1.35rem;
+    }
+
+    .location--gymnastics .location-index {
+      color: #705b88;
+      background: #f1edf5;
+    }
+
+    .location--lagonisi .location-index {
+      color: #47758a;
+      background: #eaf3f6;
+    }
+
     .location-label {
       margin-bottom: 0.18rem;
       color: #78909a;
@@ -260,9 +275,15 @@
     </header>
 
     <main class="locations">
-      <section class="location" aria-labelledby="home-heading">
+      <section class="location location--home" aria-labelledby="home-heading">
         <div class="location-header">
-          <span class="location-index" aria-hidden="true">01</span>
+          <span class="location-index" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3.5 10 8.5-7 8.5 7"></path>
+              <path d="M5.5 9v11h13V9"></path>
+              <path d="M9.5 20v-6h5v6"></path>
+            </svg>
+          </span>
           <div>
             <span class="location-label">Your nearby stops</span>
             <h2 id="home-heading">From home</h2>
@@ -280,9 +301,14 @@
         </div>
       </section>
 
-      <section class="location" aria-labelledby="gymnastics-heading">
+      <section class="location location--gymnastics" aria-labelledby="gymnastics-heading">
         <div class="location-header">
-          <span class="location-index" aria-hidden="true">02</span>
+          <span class="location-index" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 10v4m4-8v12m12-12v12m4-8v4"></path>
+              <path d="M6 12h12M2 11h2m16 0h2M6 9h2v6H6m10-6h2v6h-2"></path>
+            </svg>
+          </span>
           <div>
             <span class="location-label">Your nearby stops</span>
             <h2 id="gymnastics-heading">From gymnastics</h2>
@@ -300,9 +326,15 @@
         </div>
       </section>
 
-      <section class="location" aria-labelledby="lagonisi-heading">
+      <section class="location location--lagonisi" aria-labelledby="lagonisi-heading">
         <div class="location-header">
-          <span class="location-index" aria-hidden="true">03</span>
+          <span class="location-index" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 0 1 18 0H3Z"></path>
+              <path d="M12 12v8m0-8L7 6m5 6 5-6"></path>
+              <path d="M9 20h8M19 3v2m2-1h-2"></path>
+            </svg>
+          </span>
           <div>
             <span class="location-label">Your nearby stops</span>
             <h2 id="lagonisi-heading">From Lagonisi</h2>
