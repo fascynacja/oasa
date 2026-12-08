@@ -299,6 +299,26 @@
           <p class="output-status">Select refresh to load arrivals.</p>
         </div>
       </section>
+
+      <section class="location" aria-labelledby="lagonisi-heading">
+        <div class="location-header">
+          <span class="location-index" aria-hidden="true">03</span>
+          <div>
+            <span class="location-label">Your nearby stops</span>
+            <h2 id="lagonisi-heading">From Lagonisi</h2>
+          </div>
+        </div>
+        <button id="lagonisi-refresh" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 7v5h-5M4 17v-5h5"></path>
+            <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
+          </svg>
+          Refresh arrivals
+        </button>
+        <div class="output" id="lagonisi-output" aria-live="polite">
+          <p class="output-status">Select refresh to load arrivals.</p>
+        </div>
+      </section>
     </main>
 
     <p class="note">Requests use a public relay because the OASA API does not allow browser cross-origin access.</p>
@@ -318,6 +338,9 @@
       "DEE  + 15min": [37.87997488677431, 23.758283346951394],
       "GORTYNIAS +16min": [37.88520689384488, 23.761988578798654],
       "Karachaliou +16min": [37.87993479764659, 23.75985112445056],
+    };
+    const placesLagonisi = {
+      "Lagonēsi  + 5 min": [37.781610541952354, 23.890524336387262],
     };
 
     async function apiRequest(action, firstParameter, secondParameter) {
@@ -462,11 +485,14 @@
 
     const homeRefresh = document.getElementById("home-refresh");
     const gymnasticsRefresh = document.getElementById("gymnastics-refresh");
+    const lagonisiRefresh = document.getElementById("lagonisi-refresh");
 
     homeRefresh.addEventListener("click", () =>
       loadGroup(placesHome, document.getElementById("home-output"), homeRefresh));
     gymnasticsRefresh.addEventListener("click", () =>
       loadGroup(placesGymnastics, document.getElementById("gymnastics-output"), gymnasticsRefresh));
+    lagonisiRefresh.addEventListener("click", () =>
+      loadGroup(placesLagonisi, document.getElementById("lagonisi-output"), lagonisiRefresh));
   </script>
 </body>
 </html>
