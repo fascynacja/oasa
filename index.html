@@ -301,7 +301,7 @@
     </header>
 
     <main class="locations">
-      <section class="location location--home" aria-labelledby="home-heading">
+      <section class="location location--home" aria-labelledby="home-glyfada-heading">
         <div class="location-header">
           <span class="location-index" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -312,20 +312,49 @@
           </span>
           <div>
             <span class="location-label">Your nearby stops</span>
-            <h2 id="home-heading">From home</h2>
+            <h2 id="home-glyfada-heading">From home to Kato Glyfada</h2>
           </div>
         </div>
         <div class="refresh-row">
-          <button id="home-refresh" type="button">
+          <button id="home-glyfada-refresh" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20 7v5h-5M4 17v-5h5"></path>
               <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
             </svg>
             Refresh arrivals
           </button>
-          <p class="refresh-meta">Last clicked <time id="home-refresh-time">never</time></p>
+          <p class="refresh-meta">Last clicked <time id="home-glyfada-refresh-time">never</time></p>
         </div>
-        <div class="output" id="home-output" aria-live="polite">
+        <div class="output" id="home-glyfada-output" aria-live="polite">
+          <p class="output-status">Select refresh to load arrivals.</p>
+        </div>
+      </section>
+
+      <section class="location location--gymnastics" aria-labelledby="home-gymnastics-heading">
+        <div class="location-header">
+          <span class="location-index" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="16.5" cy="6" r="1.7"></circle>
+              <path d="m15 7.2-5 4-4-.8m4 .8-2.6 4.4-3.7 2.1m6.3-6.5 4.7 2.1 1.5 3.8M10 11.2l-.7-4.5-2.4-2"></path>
+              <path d="M5 4.5A9 9 0 0 1 19 3"></path>
+            </svg>
+          </span>
+          <div>
+            <span class="location-label">Your nearby stops</span>
+            <h2 id="home-gymnastics-heading">From home to gymnastics</h2>
+          </div>
+        </div>
+        <div class="refresh-row">
+          <button id="home-gymnastics-refresh" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 7v5h-5M4 17v-5h5"></path>
+              <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
+            </svg>
+            Refresh arrivals
+          </button>
+          <p class="refresh-meta">Last clicked <time id="home-gymnastics-refresh-time">never</time></p>
+        </div>
+        <div class="output" id="home-gymnastics-output" aria-live="polite">
           <p class="output-status">Select refresh to load arrivals.</p>
         </div>
       </section>
@@ -396,9 +425,11 @@
     const API_ENDPOINT = "https://telematics.oasa.gr/api/";
     const CORS_RELAY = "https://r.jina.ai/";
     const stableResponseCache = new Map();
-    const placesHome = {
+    const placesHomeGlyfada = {
       "MYKHNON +7 min": [37.873145406945504, 23.764204469740296],
       "EPAMEINONDA + 10 min": [37.871098135314604, 23.76319380745616],
+    };
+    const placesHomeGymnastics = {
       "Benezouelas + 4 min": [37.8748034160184, 23.764356061061267],
       "Papadopoulou  + 13 min": [37.87694182781594, 23.75782330801523],
     };
@@ -619,13 +650,18 @@
       timeElement.title = clickedAt.toLocaleString();
     }
 
-    const homeRefresh = document.getElementById("home-refresh");
+    const homeGlyfadaRefresh = document.getElementById("home-glyfada-refresh");
+    const homeGymnasticsRefresh = document.getElementById("home-gymnastics-refresh");
     const gymnasticsRefresh = document.getElementById("gymnastics-refresh");
     const lagonisiRefresh = document.getElementById("lagonisi-refresh");
 
-    homeRefresh.addEventListener("click", () => {
-      updateLastClicked(document.getElementById("home-refresh-time"));
-      loadGroup(placesHome, document.getElementById("home-output"), homeRefresh, homeDirections);
+    homeGlyfadaRefresh.addEventListener("click", () => {
+      updateLastClicked(document.getElementById("home-glyfada-refresh-time"));
+      loadGroup(placesHomeGlyfada, document.getElementById("home-glyfada-output"), homeGlyfadaRefresh, homeDirections);
+    });
+    homeGymnasticsRefresh.addEventListener("click", () => {
+      updateLastClicked(document.getElementById("home-gymnastics-refresh-time"));
+      loadGroup(placesHomeGymnastics, document.getElementById("home-gymnastics-output"), homeGymnasticsRefresh, homeDirections);
     });
     gymnasticsRefresh.addEventListener("click", () => {
       updateLastClicked(document.getElementById("gymnastics-refresh-time"));
