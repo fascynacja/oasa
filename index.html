@@ -41,14 +41,15 @@
 </head>
 <body>
   <h1>OASA Bus Arrivals</h1>
-  <button id="refresh" type="button">Refresh arrivals</button>
   <section class="location" aria-labelledby="home-heading">
     <h2 id="home-heading">From home</h2>
-    <pre id="home-output" aria-live="polite">Loading arrivals...</pre>
+    <button id="home-refresh" type="button">Refresh arrivals</button>
+    <pre id="home-output" aria-live="polite">Select refresh to load arrivals.</pre>
   </section>
   <section class="location" aria-labelledby="gymnastics-heading">
     <h2 id="gymnastics-heading">From gymnatsics</h2>
-    <pre id="gymnastics-output" aria-live="polite">Loading arrivals...</pre>
+    <button id="gymnastics-refresh" type="button">Refresh arrivals</button>
+    <pre id="gymnastics-output" aria-live="polite">Select refresh to load arrivals.</pre>
   </section>
   <p class="note">Requests use a public relay because the OASA API does not allow browser cross-origin access.</p>
 
@@ -128,35 +129,31 @@
       return lines;
     }
 
-    async function loadGroup(places, output) {
+    async function loadGroup(places, output, refreshButton) {
+      refreshButton.disabled = true;
+      output.textContent = "Loading arrivals...";
       const sections = [];
       const entries = Object.entries(places);
-      for (const [index, [name, [latitude, longitude]]] of entries.entries()) {
-        sections.push(...await arrivalsForPlace(name, latitude, longitude));
-        output.textContent = sections.join("\n");
-        if (index < entries.length - 1) {
-          sections.push("");
+      try {
+        for (const [index, [name, [latitude, longitude]]] of entries.entries()) {
+          sections.push(...await arrivalsForPlace(name, latitude, longitude));
+          output.textContent = sections.join("\n");
+          if (index < entries.length - 1) {
+            sections.push("");
+          }
         }
+      } finally {
+        refreshButton.disabled = false;
       }
     }
 
-    async function loadArrivals() {
-      const refreshButton = document.getElementById("refresh");
-      refreshButton.disabled = true;
-      const groups = [
-        [placesHome, document.getElementById("home-output")],
-        [placesGymnastics, document.getElementById("gymnastics-output")],
-      ];
+    const homeRefresh = document.getElementById("home-refresh");
+    const gymnasticsRefresh = document.getElementById("gymnastics-refresh");
 
-      for (const [places, output] of groups) {
-        output.textContent = "Loading arrivals...";
-        await loadGroup(places, output);
-      }
-      refreshButton.disabled = false;
-    }
-
-    document.getElementById("refresh").addEventListener("click", loadArrivals);
-    loadArrivals();
+    homeRefresh.addEventListener("click", () =>
+      loadGroup(placesHome, document.getElementById("home-output"), homeRefresh));
+    gymnasticsRefresh.addEventListener("click", () =>
+      loadGroup(placesGymnastics, document.getElementById("gymnastics-output"), gymnasticsRefresh));
   </script>
 </body>
 </html>
