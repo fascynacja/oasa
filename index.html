@@ -395,6 +395,7 @@
   <script>
     const API_ENDPOINT = "https://telematics.oasa.gr/api/";
     const CORS_RELAY = "https://r.jina.ai/";
+    const stableResponseCache = new Map();
     const placesHome = {
       "MYKHNON +7 min": [37.873145406945504, 23.764204469740296],
       "EPAMEINONDA + 10 min": [37.871098135314604, 23.76319380745616],
@@ -417,6 +418,26 @@
       "Lagonēsi  + 5 min": [37.781610541952354, 23.890524336387262],
     };
 
+    function delay(milliseconds) {
+      return new Promise((resolve) => setTimeout(resolve, milliseconds));
+    }
+
+    function retryDelay(response, attempt) {
+      const retryAfter = response.headers.get("Retry-After");
+      if (retryAfter !== null) {
+        const seconds = Number(retryAfter);
+        if (Number.isFinite(seconds)) {
+          return Math.max(0, seconds * 1000);
+        }
+
+        const retryAt = Date.parse(retryAfter);
+        if (Number.isFinite(retryAt)) {
+          return Math.max(0, retryAt - Date.now());
+        }
+      }
+      return 1000 * 2 ** attempt;
+    }
+
     async function apiRequest(action, firstParameter, secondParameter) {
       const target = new URL(API_ENDPOINT);
       target.searchParams.set("act", action);
@@ -427,7 +448,15 @@
         target.searchParams.set("p2", secondParameter);
       }
 
-      const response = await fetch(`${CORS_RELAY}${target.href}`);
+      let response;
+      for (let attempt = 0; ; attempt += 1) {
+        response = await fetch(`${CORS_RELAY}${target.href}`);
+        if (response.status !== 429 || attempt >= 2) {
+          break;
+        }
+        await delay(retryDelay(response, attempt));
+      }
+
       if (!response.ok) {
         throw new Error(`API relay returned HTTP ${response.status}`);
       }
@@ -443,18 +472,30 @@
       return data ?? [];
     }
 
+    function cachedApiRequest(action, firstParameter, secondParameter) {
+      const cacheKey = JSON.stringify([action, firstParameter, secondParameter]);
+      if (!stableResponseCache.has(cacheKey)) {
+        const request = apiRequest(action, firstParameter, secondParameter).catch((error) => {
+          stableResponseCache.delete(cacheKey);
+          throw error;
+        });
+        stableResponseCache.set(cacheKey, request);
+      }
+      return stableResponseCache.get(cacheKey);
+    }
+
     async function arrivalsForPlace(name, latitude, longitude, direction) {
       const place = { name, direction };
       try {
         // The original script passes latitude first; OASA expects it in p1.
-        const stops = await apiRequest("getClosestStops", latitude, longitude);
+        const stops = await cachedApiRequest("getClosestStops", latitude, longitude);
         if (!stops.length) {
           return { ...place, message: "No stop found" };
         }
 
         const stopId = stops[0].StopID;
         const [routes, arrivals] = await Promise.all([
-          apiRequest("webRoutesForStop", stopId),
+          cachedApiRequest("webRoutesForStop", stopId),
           apiRequest("getStopArrivals", stopId),
         ]);
 
