@@ -1,22 +1,17 @@
 # Repository overview
 
-This repository is currently minimal: the default branch contains only `README.md`, which is currently just the project title `oasa`. There is no application source, package manifest, build configuration, test suite, or lint configuration at present.
+This is a static GitHub Pages site. `index.html` contains the page markup, styles, and browser JavaScript. `.github/workflows/pages.yml` publishes the repository root to GitHub Pages from `main`.
 
 # Build, test, and lint
 
-There are no build, test, or lint commands defined in this repository.
-
-Do not invent package-manager or framework commands until project tooling is actually added. When tooling is introduced, update this file with:
-
-- the canonical install/build/test/lint commands
-- a command for running one test file or test case
+There are no build, test, or lint commands configured.
 
 # Architecture
 
-No implementation architecture is defined yet. Treat `README.md` as the only existing project documentation and preserve its purpose as project documentation rather than inferring an application structure that has not been added.
+The page displays OASA bus arrivals for the two coordinates in `placesDomek`. It requests closest stops, routes for the nearest stop, and current arrivals. The OASA API does not provide browser CORS headers, so requests go through the public Jina Reader relay at `r.jina.ai`; its `Markdown Content:` response section contains the API JSON.
 
 # Repository conventions
 
-- The only tracked project file is `README.md`; do not assume a conventional source layout.
-- Keep changes focused and consistent with the repository's current minimal state.
-- If adding a project, extend this instruction file as part of that change so future sessions can discover the new architecture and workflow.
+- Keep the page self-contained in `index.html`; there is no framework or package manager.
+- `getClosestStops` uses latitude as `p1` and longitude as `p2`, matching the current OASA API behavior.
+- Keep the Pages artifact rooted at the repository root.

@@ -3,9 +3,128 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hello World</title>
+  <title>OASA Bus Arrivals</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 2rem auto;
+      max-width: 42rem;
+      padding: 0 1rem;
+    }
+
+    button {
+      font: inherit;
+      padding: 0.5rem 0.75rem;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .note {
+      color: #555;
+      font-size: 0.875rem;
+    }
+  </style>
 </head>
 <body>
-  <p>Hello world</p>
+  <h1>OASA Bus Arrivals</h1>
+  <button id="refresh" type="button">Refresh arrivals</button>
+  <pre id="output" aria-live="polite">Loading arrivals...</pre>
+  <p class="note">Requests use a public relay because the OASA API does not allow browser cross-origin access.</p>
+
+  <script>
+    const API_ENDPOINT = "https://telematics.oasa.gr/api/";
+    const CORS_RELAY = "https://r.jina.ai/";
+    const placesDomek = {
+      "MYKHNON +7 min": [37.873145406945504, 23.764204469740296],
+      "EPAMEINONDA + 10 min": [37.871098135314604, 23.76319380745616],
+    };
+
+    async function apiRequest(action, firstParameter, secondParameter) {
+      const target = new URL(API_ENDPOINT);
+      target.searchParams.set("act", action);
+      if (firstParameter !== undefined) {
+        target.searchParams.set("p1", firstParameter);
+      }
+      if (secondParameter !== undefined) {
+        target.searchParams.set("p2", secondParameter);
+      }
+
+      const response = await fetch(`${CORS_RELAY}${target.href}`);
+      if (!response.ok) {
+        throw new Error(`API relay returned HTTP ${response.status}`);
+      }
+
+      const body = await response.text();
+      const marker = "Markdown Content:\n";
+      const contentStart = body.indexOf(marker);
+      if (contentStart === -1) {
+        throw new Error("Could not read the OASA API response from the relay");
+      }
+
+      const data = JSON.parse(body.slice(contentStart + marker.length).trim());
+      return data ?? [];
+    }
+
+    async function arrivalsForPlace(name, latitude, longitude) {
+      const lines = [`------------- ${name} -------------`];
+
+      try {
+        // The original script passes latitude first; OASA expects it in p1.
+        const stops = await apiRequest("getClosestStops", latitude, longitude);
+        if (!stops.length) {
+          lines.push("No stop found");
+          return lines;
+        }
+
+        const stopId = stops[0].StopID;
+        const [routes, arrivals] = await Promise.all([
+          apiRequest("webRoutesForStop", stopId),
+          apiRequest("getStopArrivals", stopId),
+        ]);
+
+        if (!arrivals.length) {
+          lines.push("No buses arriving");
+          return lines;
+        }
+
+        const routeToLine = new Map(
+          routes.map((route) => [String(route.RouteCode), route.LineID]),
+        );
+        for (const arrival of arrivals) {
+          const routeCode = String(arrival.route_code);
+          const lineId = routeToLine.get(routeCode) ?? arrival.route_code;
+          lines.push(`  ${lineId} → ${arrival.btime2} min`);
+        }
+      } catch (error) {
+        lines.push(`Could not load arrivals: ${error.message}`);
+      }
+
+      return lines;
+    }
+
+    async function loadArrivals() {
+      const output = document.getElementById("output");
+      const refreshButton = document.getElementById("refresh");
+      refreshButton.disabled = true;
+      output.textContent = "Loading arrivals...";
+
+      const sections = [];
+      for (const [name, [latitude, longitude]] of Object.entries(placesDomek)) {
+        sections.push(...await arrivalsForPlace(name, latitude, longitude));
+        output.textContent = sections.join("\n");
+        if (name !== Object.keys(placesDomek).at(-1)) {
+          sections.push("");
+        }
+      }
+
+      refreshButton.disabled = false;
+    }
+
+    document.getElementById("refresh").addEventListener("click", loadArrivals);
+    loadArrivals();
+  </script>
 </body>
 </html>
