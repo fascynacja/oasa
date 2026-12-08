@@ -141,19 +141,91 @@
     }
 
     .output {
-      min-height: 5.2rem;
       margin: 1rem 0 0;
-      padding: 1rem;
-      overflow-x: auto;
-      border: 1px solid #e5edef;
-      border-radius: 0.85rem;
-      color: #435b68;
+    }
+
+    .output-status {
+      margin: 0;
+      padding: 0.9rem;
+      border-radius: 0.7rem;
+      color: #71858e;
       background: #f7fafb;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.84rem;
-      line-height: 1.75;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
+      font-size: 0.9rem;
+    }
+
+    .stop-result {
+      padding: 1rem 0;
+      border-top: 1px solid #e8eef0;
+    }
+
+    .stop-result:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .stop-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .stop-name {
+      margin: 0;
+      color: #233f50;
+      font-size: 0.98rem;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+
+    .walk-time {
+      flex: 0 0 auto;
+      padding: 0.3rem 0.55rem;
+      border-radius: 999px;
+      color: #52716f;
+      background: #edf5f3;
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .bus-list {
+      display: grid;
+      gap: 0.4rem;
+      margin: 0.65rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .bus-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: 0.6rem;
+      background: #f7fafb;
+      font-size: 0.9rem;
+    }
+
+    .line-name {
+      color: #435b68;
+      font-weight: 600;
+    }
+
+    .arrival-time {
+      min-width: 4.5rem;
+      color: #173247;
+      font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .stop-message {
+      margin: 0.65rem 0 0;
+      color: #71858e;
+      font-size: 0.88rem;
     }
 
     .note {
@@ -203,7 +275,9 @@
           </svg>
           Refresh arrivals
         </button>
-        <pre class="output" id="home-output" aria-live="polite">Select refresh to load arrivals.</pre>
+        <div class="output" id="home-output" aria-live="polite">
+          <p class="output-status">Select refresh to load arrivals.</p>
+        </div>
       </section>
 
       <section class="location" aria-labelledby="gymnastics-heading">
@@ -211,7 +285,7 @@
           <span class="location-index" aria-hidden="true">02</span>
           <div>
             <span class="location-label">Your nearby stops</span>
-            <h2 id="gymnastics-heading">From gymnatsics</h2>
+            <h2 id="gymnastics-heading">From gymnastics</h2>
           </div>
         </div>
         <button id="gymnastics-refresh" type="button">
@@ -221,7 +295,9 @@
           </svg>
           Refresh arrivals
         </button>
-        <pre class="output" id="gymnastics-output" aria-live="polite">Select refresh to load arrivals.</pre>
+        <div class="output" id="gymnastics-output" aria-live="polite">
+          <p class="output-status">Select refresh to load arrivals.</p>
+        </div>
       </section>
     </main>
 
@@ -271,14 +347,11 @@
     }
 
     async function arrivalsForPlace(name, latitude, longitude) {
-      const lines = [name];
-
       try {
         // The original script passes latitude first; OASA expects it in p1.
         const stops = await apiRequest("getClosestStops", latitude, longitude);
         if (!stops.length) {
-          lines.push("No stop found");
-          return lines;
+          return { name, message: "No stop found" };
         }
 
         const stopId = stops[0].StopID;
@@ -288,37 +361,99 @@
         ]);
 
         if (!arrivals.length) {
-          lines.push("No buses arriving");
-          return lines;
+          return { name, message: "No buses arriving" };
         }
 
         const routeToLine = new Map(
           routes.map((route) => [String(route.RouteCode), route.LineID]),
         );
-        for (const arrival of arrivals) {
-          const routeCode = String(arrival.route_code);
-          const lineId = routeToLine.get(routeCode) ?? arrival.route_code;
-          lines.push(`  ${lineId} → ${arrival.btime2} min`);
-        }
+        return {
+          name,
+          arrivals: arrivals.map((arrival) => {
+            const routeCode = String(arrival.route_code);
+            return {
+              lineId: routeToLine.get(routeCode) ?? arrival.route_code,
+              minutes: arrival.btime2,
+            };
+          }),
+        };
       } catch (error) {
-        lines.push(`Could not load arrivals: ${error.message}`);
+        return { name, message: `Could not load arrivals: ${error.message}` };
+      }
+    }
+
+    function parseStopLabel(label) {
+      const match = label.trim().match(/^(.*?)\s*\+\s*(\d+)\s*min$/i);
+      return match
+        ? { name: match[1].trim(), walkMinutes: match[2] }
+        : { name: label.trim(), walkMinutes: null };
+    }
+
+    function renderStopResult(result) {
+      const stop = document.createElement("section");
+      stop.className = "stop-result";
+
+      const header = document.createElement("div");
+      header.className = "stop-header";
+
+      const label = parseStopLabel(result.name);
+      const name = document.createElement("h3");
+      name.className = "stop-name";
+      name.textContent = label.name;
+      header.append(name);
+
+      if (label.walkMinutes !== null) {
+        const walkTime = document.createElement("span");
+        walkTime.className = "walk-time";
+        walkTime.textContent = `+ ${label.walkMinutes} min`;
+        header.append(walkTime);
       }
 
-      return lines;
+      stop.append(header);
+
+      if (result.message) {
+        const message = document.createElement("p");
+        message.className = "stop-message";
+        message.textContent = result.message;
+        stop.append(message);
+        return stop;
+      }
+
+      const buses = document.createElement("ul");
+      buses.className = "bus-list";
+      for (const arrival of result.arrivals) {
+        const bus = document.createElement("li");
+        bus.className = "bus-item";
+
+        const line = document.createElement("span");
+        line.className = "line-name";
+        line.textContent = `Line ${arrival.lineId}`;
+
+        const time = document.createElement("span");
+        time.className = "arrival-time";
+        time.textContent = `${arrival.minutes} min`;
+
+        bus.append(line, time);
+        buses.append(bus);
+      }
+      stop.append(buses);
+      return stop;
     }
 
     async function loadGroup(places, output, refreshButton) {
       refreshButton.disabled = true;
-      output.textContent = "Loading arrivals...";
-      const sections = [];
+      const loading = document.createElement("p");
+      loading.className = "output-status";
+      loading.textContent = "Loading arrivals...";
+      output.replaceChildren(loading);
       const entries = Object.entries(places);
       try {
         for (const [index, [name, [latitude, longitude]]] of entries.entries()) {
-          sections.push(...await arrivalsForPlace(name, latitude, longitude));
-          output.textContent = sections.join("\n");
-          if (index < entries.length - 1) {
-            sections.push("");
+          const result = await arrivalsForPlace(name, latitude, longitude);
+          if (index === 0) {
+            output.replaceChildren();
           }
+          output.append(renderStopResult(result));
         }
       } finally {
         refreshButton.disabled = false;
