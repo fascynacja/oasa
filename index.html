@@ -33,29 +33,9 @@
     }
 
     .hero {
-      position: relative;
-      overflow: hidden;
-      padding: clamp(1.75rem, 6vw, 3.25rem);
-      border-radius: 1.5rem;
-      color: #f5fbfb;
-      background: linear-gradient(125deg, #123247 0%, #174c5c 65%, #167a78 120%);
-      box-shadow: 0 1.25rem 3rem rgba(19, 50, 71, 0.16);
+      padding-bottom: 0.25rem;
     }
 
-    .hero::after {
-      position: absolute;
-      right: -4rem;
-      bottom: -7rem;
-      width: 18rem;
-      height: 18rem;
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      border-radius: 50%;
-      box-shadow: 0 0 0 2.5rem rgba(255, 255, 255, 0.035), 0 0 0 5rem rgba(255, 255, 255, 0.025);
-      content: "";
-      pointer-events: none;
-    }
-
-    .eyebrow,
     .location-label {
       display: block;
       font-size: 0.72rem;
@@ -64,31 +44,12 @@
       text-transform: uppercase;
     }
 
-    .eyebrow {
-      color: #a5e8dc;
-    }
-
     h1 {
-      position: relative;
-      z-index: 1;
-      margin: 0.8rem 0 0;
-      font-size: clamp(2.1rem, 7vw, 3.5rem);
-      letter-spacing: -0.055em;
-      line-height: 1.03;
-    }
-
-    h1 span {
-      color: #8de0d0;
-    }
-
-    .hero-copy {
-      position: relative;
-      z-index: 1;
-      max-width: 32rem;
-      margin: 1rem 0 0;
-      color: #d3e6e9;
-      font-size: 1rem;
-      line-height: 1.6;
+      margin: 0;
+      color: #173247;
+      font-size: clamp(1.8rem, 5vw, 2.2rem);
+      letter-spacing: -0.045em;
+      line-height: 1.2;
     }
 
     .locations {
@@ -223,9 +184,7 @@
 <body>
   <div class="page-shell">
     <header class="hero">
-      <span class="eyebrow">Athens · OASA transit</span>
-      <h1>Bus arrivals,<br><span>at a glance.</span></h1>
-      <p class="hero-copy">Check the next buses near your usual stops. Refresh only the location you need.</p>
+      <h1>Bus arrivals</h1>
     </header>
 
     <main class="locations">
@@ -312,7 +271,7 @@
     }
 
     async function arrivalsForPlace(name, latitude, longitude) {
-      const lines = [`------------- ${name} -------------`];
+      const lines = [name];
 
       try {
         // The original script passes latitude first; OASA expects it in p1.
